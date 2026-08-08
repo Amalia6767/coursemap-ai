@@ -8,7 +8,59 @@ CourseMap AI 是一个开源的 AI 辅助课程探索与课程组合规划项目
 
 大多数选课工具都从学生已经知道自己想学什么开始。CourseMap AI 将起点提前：帮助学生探索完整的课程空间，在比较中逐渐认识自己的偏好，并构建一个整体价值高于若干单独相关课程的课程组合。
 
-**当前状态：** pre-alpha 产品规格阶段，首个可执行原型尚未发布。
+**当前状态：** v0.1 可执行 Codex Skill。仅使用 Python 标准库即可离线运行，并内置完全虚构的演示数据。
+
+## 快速开始
+
+### 先运行本地隐私版规划器
+
+环境要求：Git 和 Python 3.9 或更高版本。不需要 API Key，也不需要学校账号。
+
+```bash
+git clone https://github.com/Amalia6767/coursemap-ai.git
+cd coursemap-ai
+python3 skills/coursemap-ai/scripts/plan_courses.py --demo --format markdown
+```
+
+演示中的课程和学习者均为虚构。要使用自己的数据，请先把示例复制到已被 Git 忽略的 `.coursemap/` 目录：
+
+```bash
+mkdir -p .coursemap
+cp skills/coursemap-ai/assets/demo-courses.json .coursemap/courses.json
+cp skills/coursemap-ai/assets/demo-profile.json .coursemap/profile.json
+python3 skills/coursemap-ai/scripts/plan_courses.py \
+  --courses .coursemap/courses.json \
+  --profile .coursemap/profile.json \
+  --format markdown \
+  --output .coursemap/plan.md
+```
+
+按照[数据格式说明](skills/coursemap-ai/references/data-schema.md)编辑本地副本。`.coursemap/` 和 `*.local.json` 已加入 `.gitignore`，正常提交不会公开你的已选课程、课表或个人偏好。
+
+记录一次探索反馈，同时保留此前的偏好历史：
+
+```bash
+python3 skills/coursemap-ai/scripts/record_preference.py .coursemap/profile.json \
+  --course-id "DES 220" --reaction like --reason "喜欢动手完成 studio 项目"
+```
+
+### 安装为 Codex Skill
+
+在克隆后的仓库目录中，把 Skill 复制到个人 Codex skills 目录：
+
+```bash
+mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
+cp -R skills/coursemap-ai "${CODEX_HOME:-$HOME/.codex}/skills/coursemap-ai"
+```
+
+新建一个 Codex 任务并输入：
+
+```text
+Use $coursemap-ai to explore these courses, learn my preferences,
+and compare balanced course portfolios.
+```
+
+你可以附上公开课程目录，或者已经脱敏的 CSV/JSON 文件。不要提供密码、Cookie、学号或未经脱敏的登录后系统截图。
 
 ## 问题
 
@@ -108,9 +160,9 @@ MarginalValue(
 
 CourseMap AI 不会取代学校的正式选课系统。它负责生成有证据支持的候选方案和核验清单；正式选课仍然在学校官方系统中完成。
 
-## v0.1 验证目标
+## v0.1 可执行验证
 
-第一个里程碑将证明一条完整、可测试的产品闭环：
+当前 Skill 已经实现一条完整、可测试的产品闭环：
 
 ```text
 加载标准化学期课程目录
@@ -123,18 +175,19 @@ CourseMap AI 不会取代学校的正式选课系统。它负责生成有证据�
 → 生成官方系统核验清单
 ```
 
-### 范围内
+### 已实现
 
 - 带数据来源记录的统一 course/section schema；
 - 合成演示数据集；
-- 一个面向 HKUST 的 adapter 接口；
 - 课程主题与能力地图；
-- 事件驱动的 `PreferenceState`；
+- 只追加的偏好事件与可复现的偏好状态；
 - 当前课程组合的 `CapabilityProfile`；
 - 可解释的边际价值向量；
 - 确定性的时间冲突引擎；
 - Pareto 候选方案生成；
 - 不确定性展示与核验清单。
+
+学校专用 adapter（包括面向 HKUST 公开数据的 adapter）仍属于后续工作。
 
 ### 范围外
 
@@ -146,7 +199,7 @@ CourseMap AI 不会取代学校的正式选课系统。它负责生成有证据�
 - 必须连接在线模型才能通过的测试；
 - 不可解释的统一课程总分。
 
-## 计划架构
+## v0.1 架构
 
 ```text
 学校数据适配器
@@ -168,7 +221,7 @@ Pareto 优化器
 
 LLM 可以理解自然语言、提出语义标签并解释结构化结果，但它不是学分、冲突、先修条件、选课资格或正式选课状态的事实来源。
 
-## 建议仓库结构
+## 仓库结构
 
 ```text
 coursemap-ai/
@@ -177,22 +230,16 @@ coursemap-ai/
 ├─ LICENSE
 ├─ docs/
 │  ├─ competitive-analysis.md
-│  ├─ product-principles.md
 │  └─ data-policy.md
-├─ apps/
-│  ├─ web/
-│  └─ api/
-├─ packages/
-│  ├─ schema/
-│  ├─ constraints/
-│  ├─ preferences/
-│  ├─ portfolio/
-│  └─ optimizer/
-├─ adapters/
-│  ├─ demo/
-│  └─ hkust/
-├─ data/demo/
-└─ tests/
+└─ skills/coursemap-ai/
+   ├─ SKILL.md
+   ├─ agents/openai.yaml
+   ├─ assets/
+   │  ├─ demo-courses.json
+   │  └─ demo-profile.json
+   ├─ references/
+   ├─ scripts/
+   └─ tests/
 ```
 
 ## HKUST 首个验证环境
@@ -232,16 +279,16 @@ HKUST 是计划中的首个验证环境，但这不代表任何校方合作、�
 
 ## 路线图
 
-- [ ] 确定统一课程 Schema
-- [ ] 加入合成课程目录
-- [ ] 实现确定性时间冲突引擎
-- [ ] 实现 `PreferenceEvent` 与 `PreferenceState`
-- [ ] 实现能力覆盖与课程重复判断
-- [ ] 实现边际价值向量
-- [ ] 生成 Pareto 课程组合
-- [ ] 构建第一个“发现 → 探索 → 组合”演示
-- [ ] 定义 HKUST adapter 与数据政策
-- [ ] 发布可复现的 v0.1 walkthrough
+- [x] 确定统一课程 Schema
+- [x] 加入合成课程目录
+- [x] 实现确定性时间冲突引擎
+- [x] 加入只追加的偏好事件与本地记录命令
+- [x] 实现能力覆盖与课程重复判断
+- [x] 实现边际价值向量
+- [x] 生成 Pareto 课程组合
+- [x] 构建第一个“发现 → 探索 → 组合”工作流
+- [ ] 实现 HKUST 公开数据 adapter
+- [x] 发布可复现的 v0.1 命令行 walkthrough
 
 ## 研究记录
 
