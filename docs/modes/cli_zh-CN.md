@@ -1,6 +1,6 @@
 # 开发者 CLI 模式
 
-[返回模式选择](../../README_zh-CN.md) | [English](cli.md)
+[返回模式选择](../../README.md) | [English](cli.md)
 
 **状态：可用。** 需要 Python 3.9 或更高版本，只使用标准库，不需要 API Key。
 

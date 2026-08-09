@@ -1,6 +1,6 @@
 # No-AI web mode
 
-[Back to mode selection](../../README.md) | [简体中文](web_zh-CN.md)
+[Back to mode selection](../../README_en.md) | [简体中文](web_zh-CN.md)
 
 **Status: local preview available.** No Codex, Claude, AI account, API key, Python, or terminal is required. Download the repository and open the page locally.
 

@@ -1,6 +1,6 @@
 # Developer CLI mode
 
-[Back to mode selection](../../README.md) | [简体中文](cli_zh-CN.md)
+[Back to mode selection](../../README_en.md) | [简体中文](cli_zh-CN.md)
 
 **Status: available.** Requires Python 3.9 or later, uses only the standard library, and needs no API key.
 
