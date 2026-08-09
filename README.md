@@ -8,126 +8,21 @@ CourseMap AI is an open-source, AI-assisted curriculum discovery and portfolio p
 
 Most course tools begin after a student already knows what they want. CourseMap AI begins earlier: it helps students explore the full course space, learn what they care about through comparison, and build a set of courses whose combined value is greater than a list of individually relevant recommendations.
 
-**Status:** executable v0.1. Install it as a Codex Skill or run it as an offline Python tool. The bundled demo contains only fictional data.
+**Status:** executable v0.1. Use it as a Codex/Claude Agent Skill or run it as an offline Python tool; the no-AI web mode is planned. The bundled demo contains only fictional data.
 
-## First, understand what this is
+## Choose a usage mode
 
-CourseMap AI is currently **not a website, mobile app, or official registration system**. It offers two ways to use the project:
+CourseMap AI is not an official registration system. Choose the entry point that fits you; each link opens a separate step-by-step guide.
 
-| Your situation | Recommended path |
-|---|---|
-| You use Codex and want to explore courses in natural language | Option A: install the Codex Skill |
-| You only want to see what it does | Run the bundled fictional demo after installation |
-| You are comfortable with a terminal and want planning data to stay on your computer | Option B: run the offline Python tool |
+| Mode | Best for | Status |
+|---|---|---|
+| [**AI assistant mode →**](docs/modes/ai-assistant.md) | Codex or Claude users who want conversational course exploration | **Available**: verified with Codex; Claude Code uses the same `SKILL.md` structure |
+| [**No-AI web mode →**](docs/modes/web.md) | People who do not use AI coding tools and do not want Python or a terminal | **Planned**: the goal is open-and-use in a browser |
+| [**Developer CLI mode →**](docs/modes/cli.md) | Terminal users who want offline execution or integration | **Available**: Python 3.9+, no API key |
 
-Most people should start with Option A. You do not need to know Python or provide a university login.
+Not sure? If you already use Codex or Claude, choose **AI assistant mode**. If you use neither, follow the **No-AI web mode** roadmap.
 
-## Option A: use it in Codex (recommended)
-
-### Step 1: ask Codex to install the Skill
-
-Open Codex, start a new task, and send this message:
-
-```text
-Install the CourseMap AI Skill from
-https://github.com/Amalia6767/coursemap-ai/tree/main/skills/coursemap-ai
-```
-
-Codex will install it from the public GitHub repository. After installation succeeds, `$coursemap-ai` will be available in your next message.
-
-### Step 2: run the fictional demo first
-
-Send:
-
-```text
-Use $coursemap-ai. Run the complete bundled demo with the fictional catalog and profile.
-Explain why courses are excluded and compare several portfolios with different trade-offs.
-```
-
-You should receive:
-
-- the capabilities already covered by the baseline courses;
-- courses excluded by timetable conflicts or explicit eligibility rules;
-- several Pareto portfolios instead of one opaque ranking;
-- interest fit, capability gain, redundancy, credits, and weekly workload for each portfolio;
-- a checklist of facts that still require official verification.
-
-### Step 3: analyze your own courses
-
-Prepare a public course catalog or a redacted CSV/JSON file, attach it, and send:
-
-```text
-Use $coursemap-ai to analyze the attached course information.
-Map the course space and ask about my preferences before ranking anything.
-Compare portfolios using timetable, credits, workload, capability gain, and redundancy.
-Mark uncertain prerequisites or eligibility as requiring official verification.
-```
-
-If you do not have CSV/JSON yet, provide a public catalog page or paste public course descriptions and ask Codex to structure them using the [data schema](skills/coursemap-ai/references/data-schema.md). The current version does not log in to or automatically read a university SIS.
-
-## Option B: run it offline on your computer
-
-This option is for terminal users who want course profiles and results to remain on their computer. It requires Git and Python 3.9 or later, but no API key.
-
-### Step 1: download the project
-
-```bash
-git clone https://github.com/Amalia6767/coursemap-ai.git
-cd coursemap-ai
-```
-
-Without Git, choose **Code → Download ZIP** on GitHub, extract the archive, and open that directory in a terminal.
-
-### Step 2: run the fictional demo
-
-```bash
-python3 skills/coursemap-ai/scripts/plan_courses.py --demo --format markdown
-```
-
-This command does not access a university account or personal course-selection data.
-
-### Step 3: create local-only data copies
-
-```bash
-mkdir -p .coursemap
-cp skills/coursemap-ai/assets/demo-courses.json .coursemap/courses.json
-cp skills/coursemap-ai/assets/demo-profile.json .coursemap/profile.json
-```
-
-Edit the copies using the [data schema](skills/coursemap-ai/references/data-schema.md), then run:
-
-```bash
-python3 skills/coursemap-ai/scripts/plan_courses.py \
-  --courses .coursemap/courses.json \
-  --profile .coursemap/profile.json \
-  --format markdown \
-  --output .coursemap/plan.md
-```
-
-The result is written to `.coursemap/plan.md`. `.coursemap/` and `*.local.json` are ignored by Git, so a normal commit will not publish the courses, timetable, or preferences stored there.
-
-Append a new exploration reaction:
-
-```bash
-python3 skills/coursemap-ai/scripts/record_preference.py .coursemap/profile.json \
-  --course-id "DES 220" --reaction like --reason "hands-on studio work"
-```
-
-The commands above target macOS and Linux. In Windows PowerShell, use `py` instead of `python3` and create the local copies with:
-
-```powershell
-New-Item -ItemType Directory -Force .coursemap
-Copy-Item skills/coursemap-ai/assets/demo-courses.json .coursemap/courses.json
-Copy-Item skills/coursemap-ai/assets/demo-profile.json .coursemap/profile.json
-py skills/coursemap-ai/scripts/plan_courses.py --courses .coursemap/courses.json --profile .coursemap/profile.json --format markdown --output .coursemap/plan.md
-```
-
-## Privacy and product boundaries
-
-- The repository contains only fictional demo data. It does not contain the maintainer's or any real student's course-selection information.
-- Never commit or send names, student IDs, passwords, cookies, tokens, personal email addresses, or unredacted authenticated-system screenshots.
-- The offline Python tool processes files on your computer. When using Codex, content you send is handled according to your Codex service and privacy settings, so redact it and provide only what the task requires.
-- CourseMap AI supports exploration and planning only. It does not enroll in courses or replace official confirmation of schedules, credits, eligibility, approvals, or final enrollment status.
+> Privacy: the repository contains only fictional demo data. Never send or commit names, student IDs, passwords, cookies, tokens, or unredacted authenticated-system screenshots. See the [data policy](docs/data-policy.md).
 
 ## The problem
 
@@ -297,7 +192,8 @@ coursemap-ai/
 ├─ LICENSE
 ├─ docs/
 │  ├─ competitive-analysis.md
-│  └─ data-policy.md
+│  ├─ data-policy.md
+│  └─ modes/                 # separate guide for each usage mode
 └─ skills/coursemap-ai/
    ├─ SKILL.md
    ├─ agents/openai.yaml
@@ -354,8 +250,11 @@ Their licenses differ substantially. CourseMap AI will use clean-room implementa
 - [x] Implement marginal-value vectors
 - [x] Generate Pareto portfolio candidates
 - [x] Build the first Discover → Explore → Compose workflow
-- [ ] Implement an HKUST public-data adapter
 - [x] Publish a reproducible v0.1 command-line walkthrough
+- [x] Add separate AI assistant, no-AI web, and developer CLI entry points
+- [ ] Build the no-AI, no-install browser MVP
+- [ ] Add an in-browser fictional demo, CSV/JSON upload, and export
+- [ ] Implement an HKUST public-data adapter
 
 ## Research notes
 
