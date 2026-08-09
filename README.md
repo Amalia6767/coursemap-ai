@@ -8,26 +8,95 @@ CourseMap AI is an open-source, AI-assisted curriculum discovery and portfolio p
 
 Most course tools begin after a student already knows what they want. CourseMap AI begins earlier: it helps students explore the full course space, learn what they care about through comparison, and build a set of courses whose combined value is greater than a list of individually relevant recommendations.
 
-**Status:** v0.1 executable Codex Skill. It runs offline with Python's standard library and includes a fully synthetic demo.
+**Status:** executable v0.1. Install it as a Codex Skill or run it as an offline Python tool. The bundled demo contains only fictional data.
 
-## Quick start
+## First, understand what this is
 
-### Try the private, offline planner
+CourseMap AI is currently **not a website, mobile app, or official registration system**. It offers two ways to use the project:
 
-Requirements: Git and Python 3.9 or later. No API key or university login is needed.
+| Your situation | Recommended path |
+|---|---|
+| You use Codex and want to explore courses in natural language | Option A: install the Codex Skill |
+| You only want to see what it does | Run the bundled fictional demo after installation |
+| You are comfortable with a terminal and want planning data to stay on your computer | Option B: run the offline Python tool |
+
+Most people should start with Option A. You do not need to know Python or provide a university login.
+
+## Option A: use it in Codex (recommended)
+
+### Step 1: ask Codex to install the Skill
+
+Open Codex, start a new task, and send this message:
+
+```text
+Install the CourseMap AI Skill from
+https://github.com/Amalia6767/coursemap-ai/tree/main/skills/coursemap-ai
+```
+
+Codex will install it from the public GitHub repository. After installation succeeds, `$coursemap-ai` will be available in your next message.
+
+### Step 2: run the fictional demo first
+
+Send:
+
+```text
+Use $coursemap-ai. Run the complete bundled demo with the fictional catalog and profile.
+Explain why courses are excluded and compare several portfolios with different trade-offs.
+```
+
+You should receive:
+
+- the capabilities already covered by the baseline courses;
+- courses excluded by timetable conflicts or explicit eligibility rules;
+- several Pareto portfolios instead of one opaque ranking;
+- interest fit, capability gain, redundancy, credits, and weekly workload for each portfolio;
+- a checklist of facts that still require official verification.
+
+### Step 3: analyze your own courses
+
+Prepare a public course catalog or a redacted CSV/JSON file, attach it, and send:
+
+```text
+Use $coursemap-ai to analyze the attached course information.
+Map the course space and ask about my preferences before ranking anything.
+Compare portfolios using timetable, credits, workload, capability gain, and redundancy.
+Mark uncertain prerequisites or eligibility as requiring official verification.
+```
+
+If you do not have CSV/JSON yet, provide a public catalog page or paste public course descriptions and ask Codex to structure them using the [data schema](skills/coursemap-ai/references/data-schema.md). The current version does not log in to or automatically read a university SIS.
+
+## Option B: run it offline on your computer
+
+This option is for terminal users who want course profiles and results to remain on their computer. It requires Git and Python 3.9 or later, but no API key.
+
+### Step 1: download the project
 
 ```bash
 git clone https://github.com/Amalia6767/coursemap-ai.git
 cd coursemap-ai
+```
+
+Without Git, choose **Code → Download ZIP** on GitHub, extract the archive, and open that directory in a terminal.
+
+### Step 2: run the fictional demo
+
+```bash
 python3 skills/coursemap-ai/scripts/plan_courses.py --demo --format markdown
 ```
 
-The demo uses only fictional courses and a fictional learner. To plan with your own data, first copy the examples into the ignored `.coursemap/` directory:
+This command does not access a university account or personal course-selection data.
+
+### Step 3: create local-only data copies
 
 ```bash
 mkdir -p .coursemap
 cp skills/coursemap-ai/assets/demo-courses.json .coursemap/courses.json
 cp skills/coursemap-ai/assets/demo-profile.json .coursemap/profile.json
+```
+
+Edit the copies using the [data schema](skills/coursemap-ai/references/data-schema.md), then run:
+
+```bash
 python3 skills/coursemap-ai/scripts/plan_courses.py \
   --courses .coursemap/courses.json \
   --profile .coursemap/profile.json \
@@ -35,32 +104,30 @@ python3 skills/coursemap-ai/scripts/plan_courses.py \
   --output .coursemap/plan.md
 ```
 
-Edit those local copies using the [data schema](skills/coursemap-ai/references/data-schema.md). `.coursemap/` and `*.local.json` are ignored by Git so a normal commit will not publish your selected courses, timetable, or preferences.
+The result is written to `.coursemap/plan.md`. `.coursemap/` and `*.local.json` are ignored by Git, so a normal commit will not publish the courses, timetable, or preferences stored there.
 
-Record an exploration reaction without replacing earlier feedback:
+Append a new exploration reaction:
 
 ```bash
 python3 skills/coursemap-ai/scripts/record_preference.py .coursemap/profile.json \
   --course-id "DES 220" --reaction like --reason "hands-on studio work"
 ```
 
-### Install as a Codex Skill
+The commands above target macOS and Linux. In Windows PowerShell, use `py` instead of `python3` and create the local copies with:
 
-From the cloned repository, copy the skill into your personal Codex skills directory:
-
-```bash
-mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-cp -R skills/coursemap-ai "${CODEX_HOME:-$HOME/.codex}/skills/coursemap-ai"
+```powershell
+New-Item -ItemType Directory -Force .coursemap
+Copy-Item skills/coursemap-ai/assets/demo-courses.json .coursemap/courses.json
+Copy-Item skills/coursemap-ai/assets/demo-profile.json .coursemap/profile.json
+py skills/coursemap-ai/scripts/plan_courses.py --courses .coursemap/courses.json --profile .coursemap/profile.json --format markdown --output .coursemap/plan.md
 ```
 
-Start a new Codex task and say:
+## Privacy and product boundaries
 
-```text
-Use $coursemap-ai to explore these courses, learn my preferences,
-and compare balanced course portfolios.
-```
-
-You can attach a public catalog or a redacted CSV/JSON file. Never provide passwords, cookies, student IDs, or unredacted authenticated-system screenshots.
+- The repository contains only fictional demo data. It does not contain the maintainer's or any real student's course-selection information.
+- Never commit or send names, student IDs, passwords, cookies, tokens, personal email addresses, or unredacted authenticated-system screenshots.
+- The offline Python tool processes files on your computer. When using Codex, content you send is handled according to your Codex service and privacy settings, so redact it and provide only what the task requires.
+- CourseMap AI supports exploration and planning only. It does not enroll in courses or replace official confirmation of schedules, credits, eligibility, approvals, or final enrollment status.
 
 ## The problem
 

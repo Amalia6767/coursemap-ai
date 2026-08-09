@@ -8,26 +8,95 @@ CourseMap AI 是一个开源的 AI 辅助课程探索与课程组合规划项目
 
 大多数选课工具都从学生已经知道自己想学什么开始。CourseMap AI 将起点提前：帮助学生探索完整的课程空间，在比较中逐渐认识自己的偏好，并构建一个整体价值高于若干单独相关课程的课程组合。
 
-**当前状态：** v0.1 可执行 Codex Skill。仅使用 Python 标准库即可离线运行，并内置完全虚构的演示数据。
+**当前状态：** v0.1 可执行版本。它可以安装为 Codex Skill，也可以作为不联网的 Python 工具运行。内置演示完全使用虚构数据。
 
-## 快速开始
+## 先看懂：它现在是什么？
 
-### 先运行本地隐私版规划器
+CourseMap AI 目前**不是网页、手机 App 或学校官方选课系统**。它包含两种使用方式：
 
-环境要求：Git 和 Python 3.9 或更高版本。不需要 API Key，也不需要学校账号。
+| 你的情况 | 推荐方式 |
+|---|---|
+| 正在使用 Codex，希望用自然语言探索和比较课程 | 方法 A：安装 Codex Skill |
+| 只想先看看效果 | 安装后运行内置虚构演示 |
+| 熟悉终端，希望所有规划数据留在本机 | 方法 B：运行离线 Python 工具 |
+
+大多数用户从方法 A 开始即可，不需要先学 Python，也不需要学校账号。
+
+## 方法 A：在 Codex 中使用（推荐）
+
+### 第 1 步：让 Codex 安装 Skill
+
+打开 Codex，新建一个任务，复制下面这句话发送：
+
+```text
+请从 https://github.com/Amalia6767/coursemap-ai/tree/main/skills/coursemap-ai
+安装 CourseMap AI Skill。
+```
+
+Codex 会从公开 GitHub 仓库安装它。看到安装成功后，在下一条消息中就可以使用 `$coursemap-ai`。
+
+### 第 2 步：先运行虚构演示
+
+复制下面这句话发送：
+
+```text
+使用 $coursemap-ai。先用内置的虚构课程和虚构 profile 做一次完整演示，
+告诉我课程为什么被排除，并比较几个不同取舍的课程组合。
+```
+
+你应该会看到：
+
+- 当前课程组合已经覆盖的能力；
+- 因时间冲突或资格限制而被排除的课程；
+- 多个 Pareto 课程组合，而不是一个不透明的唯一排名；
+- 每个组合的兴趣匹配、能力增量、重复度、学分和每周负荷；
+- 最后仍需在学校官方系统中核实的事项。
+
+### 第 3 步：分析自己的课程
+
+准备学校公开课程目录，或已经脱敏的 CSV/JSON 文件，然后发送：
+
+```text
+使用 $coursemap-ai 分析我附上的课程资料。
+先整理课程地图并询问我的偏好，不要直接生成 Top 10。
+比较课程组合时，请检查时间、学分、工作量、能力增量和重复度。
+不确定的资格或先修条件必须标为“需要官方核实”。
+```
+
+如果你还没有 CSV/JSON，可以先提供公开课程页面或复制公开课程描述，让 Codex 按[数据格式说明](skills/coursemap-ai/references/data-schema.md)整理。当前版本不会自动登录或读取学校 SIS。
+
+## 方法 B：在电脑上离线运行
+
+适合熟悉终端、希望课程 profile 与结果只保存在本机的用户。需要 Git 和 Python 3.9 或更高版本，不需要 API Key。
+
+### 第 1 步：下载并进入项目
 
 ```bash
 git clone https://github.com/Amalia6767/coursemap-ai.git
 cd coursemap-ai
+```
+
+不使用 Git 也可以点击 GitHub 页面上的 **Code → Download ZIP**，解压后在终端进入该目录。
+
+### 第 2 步：运行虚构演示
+
+```bash
 python3 skills/coursemap-ai/scripts/plan_courses.py --demo --format markdown
 ```
 
-演示中的课程和学习者均为虚构。要使用自己的数据，请先把示例复制到已被 Git 忽略的 `.coursemap/` 目录：
+这条命令不会读取你的学校账号或个人选课数据。
+
+### 第 3 步：创建只保存在本地的数据副本
 
 ```bash
 mkdir -p .coursemap
 cp skills/coursemap-ai/assets/demo-courses.json .coursemap/courses.json
 cp skills/coursemap-ai/assets/demo-profile.json .coursemap/profile.json
+```
+
+按照[数据格式说明](skills/coursemap-ai/references/data-schema.md)修改这两个副本，然后运行：
+
+```bash
 python3 skills/coursemap-ai/scripts/plan_courses.py \
   --courses .coursemap/courses.json \
   --profile .coursemap/profile.json \
@@ -35,32 +104,30 @@ python3 skills/coursemap-ai/scripts/plan_courses.py \
   --output .coursemap/plan.md
 ```
 
-按照[数据格式说明](skills/coursemap-ai/references/data-schema.md)编辑本地副本。`.coursemap/` 和 `*.local.json` 已加入 `.gitignore`，正常提交不会公开你的已选课程、课表或个人偏好。
+结果会写入 `.coursemap/plan.md`。`.coursemap/` 和 `*.local.json` 已被 Git 忽略，正常提交不会公开其中的课程、课表或偏好。
 
-记录一次探索反馈，同时保留此前的偏好历史：
+记录一次新的探索反馈：
 
 ```bash
 python3 skills/coursemap-ai/scripts/record_preference.py .coursemap/profile.json \
   --course-id "DES 220" --reaction like --reason "喜欢动手完成 studio 项目"
 ```
 
-### 安装为 Codex Skill
+上面的命令适用于 macOS 和 Linux。在 Windows PowerShell 中，通常使用 `py` 代替 `python3`，并用下面的命令创建本地副本：
 
-在克隆后的仓库目录中，把 Skill 复制到个人 Codex skills 目录：
-
-```bash
-mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-cp -R skills/coursemap-ai "${CODEX_HOME:-$HOME/.codex}/skills/coursemap-ai"
+```powershell
+New-Item -ItemType Directory -Force .coursemap
+Copy-Item skills/coursemap-ai/assets/demo-courses.json .coursemap/courses.json
+Copy-Item skills/coursemap-ai/assets/demo-profile.json .coursemap/profile.json
+py skills/coursemap-ai/scripts/plan_courses.py --courses .coursemap/courses.json --profile .coursemap/profile.json --format markdown --output .coursemap/plan.md
 ```
 
-新建一个 Codex 任务并输入：
+## 隐私与使用边界
 
-```text
-Use $coursemap-ai to explore these courses, learn my preferences,
-and compare balanced course portfolios.
-```
-
-你可以附上公开课程目录，或者已经脱敏的 CSV/JSON 文件。不要提供密码、Cookie、学号或未经脱敏的登录后系统截图。
+- 仓库只包含虚构演示数据，不包含维护者或任何真实学生的选课信息。
+- 不要提交或发送姓名、学号、密码、Cookie、Token、个人邮箱或未经脱敏的登录后系统截图。
+- 离线 Python 工具在本机处理文件；使用 Codex 时，你发送的内容会按你的 Codex 服务与隐私设置处理，因此仍应先脱敏并只提供完成任务必需的信息。
+- CourseMap AI 只负责探索与规划，不会自动选课，也不能替代学校对时间、学分、资格、审批和最终 enrollment 状态的确认。
 
 ## 问题
 
