@@ -1,54 +1,54 @@
 # CourseMap AI
 
-[English](README.md) | [简体中文](README_zh-CN.md)
+[简体中文](README.md) | [English](README_en.md)
 
-> Explore first. Decide later.
+> 先探索，再决定。
 
-CourseMap AI is an open-source, local-first curriculum discovery and portfolio planning project. AI assistance is optional, not a prerequisite.
+CourseMap AI 是一个开源、本地优先的课程探索与课程组合规划项目；AI 助手是可选入口，不是使用前提。
 
-Most course tools begin after a student already knows what they want. CourseMap AI begins earlier: it helps students explore the full course space, learn what they care about through comparison, and build a set of courses whose combined value is greater than a list of individually relevant recommendations.
+大多数选课工具都从学生已经知道自己想学什么开始。CourseMap AI 将起点提前：帮助学生探索完整的课程空间，在比较中逐渐认识自己的偏好，并构建一个整体价值高于若干单独相关课程的课程组合。
 
-**Status:** v0.2 local web preview. The no-AI browser mode, Codex/Claude Agent Skill, and offline Python tool are available. The bundled demo contains only fictional data.
+**当前状态：** v0.2 本地网页版预览。无需 AI 的浏览器模式、Codex/Claude Agent Skill 和离线 Python 工具均可使用。内置演示完全使用虚构数据。
 
-## Choose a usage mode
+## 选择一种使用模式
 
-CourseMap AI is not an official registration system. Choose the entry point that fits you; each link opens a separate step-by-step guide.
+CourseMap AI 目前不是学校官方选课系统。你只需要选择适合自己的入口；具体步骤放在独立页面中。
 
-| Mode | Best for | Status |
+| 模式入口 | 适合谁 | 当前状态 |
 |---|---|---|
-| [**AI assistant mode →**](docs/modes/ai-assistant.md) | Codex or Claude users who want conversational course exploration | **Available**: verified with Codex; Claude Code uses the same `SKILL.md` structure |
-| [**No-AI web mode →**](docs/modes/web.md) | People who do not use AI coding tools and do not want Python or a terminal | **Available**: download and open the page locally |
-| [**Developer CLI mode →**](docs/modes/cli.md) | Terminal users who want offline execution or integration | **Available**: Python 3.9+, no API key |
+| [**AI 助手模式 →**](docs/modes/ai-assistant_zh-CN.md) | 使用 Codex 或 Claude，希望通过对话探索课程 | **可用**：Codex 已验证；Claude Code 使用同一 `SKILL.md` 结构 |
+| [**普通网页模式 →**](docs/modes/web_zh-CN.md) | 不使用 AI Coding，也不想安装 Python 或操作终端 | **可用**：下载后双击网页即可运行 |
+| [**开发者 CLI 模式 →**](docs/modes/cli_zh-CN.md) | 熟悉终端，希望离线运行或二次开发 | **可用**：Python 3.9+，无需 API Key |
 
-Not sure? If you use neither Codex nor Claude, choose **No-AI web mode**. If you already use one of them, choose **AI assistant mode**.
+不知道选哪个？完全不使用 Codex 或 Claude 就选择 **普通网页模式**；已经使用这些工具则选择 **AI 助手模式**。
 
-> Privacy: the repository contains only fictional demo data. Never send or commit names, student IDs, passwords, cookies, tokens, or unredacted authenticated-system screenshots. See the [data policy](docs/data-policy.md).
+> 隐私提醒：仓库只包含虚构演示数据。不要发送或提交姓名、学号、密码、Cookie、Token 或未经脱敏的登录后系统截图。完整规则见[数据政策](docs/data-policy.md)。
 
-## The problem
+## 问题
 
-Students rarely enter course selection with complete, stable preferences. Preferences emerge while they encounter unfamiliar subjects, compare trade-offs, and understand what their required courses already cover.
+学生很少带着完整且稳定的偏好进入选课系统。许多偏好是在接触陌生课程、比较不同取舍，以及理解必修课已经覆盖了什么之后才逐渐形成的。
 
-Existing tools are usually excellent at one of two tasks:
+现有工具通常很擅长以下两类任务之一：
 
-- finding courses similar to a stated interest;
-- arranging already selected classes without time conflicts.
+- 找出与学生已表达兴趣相似的课程；
+- 把已经选定的课程排成不冲突的课表。
 
-Those tasks leave two important questions unanswered:
+但这两类工具仍然没有回答两个重要问题：
 
-1. How can a student discover interests they could not have stated before seeing the course space?
-2. What does a course add to the curriculum the student is already taking?
+1. 如果学生在看到某类课程之前根本不知道它存在，系统如何帮助其发现新的兴趣？
+2. 一门课程能为学生已经确定的课程组合增加什么？
 
-CourseMap AI treats course selection as a human-in-the-loop discovery and portfolio optimization problem.
+CourseMap AI 将选课视为一个有人参与决策的探索与课程组合优化问题。
 
-## Core idea
+## 核心思想
 
-A conventional recommender estimates:
+传统推荐系统估算：
 
 ```text
 Score(course | user_profile)
 ```
 
-CourseMap AI evaluates:
+CourseMap AI 评估：
 
 ```text
 MarginalValue(
@@ -61,140 +61,141 @@ MarginalValue(
 )
 ```
 
-A good elective is not merely a course the student likes. It should add meaningful, explainable value to the curriculum they already have.
+好的选修课不只是学生喜欢的课程，还应该为其现有课程组合带来有意义、可解释的新增价值。
 
-## Product flow
+## 产品流程
 
 ```text
-Discover → Explore → Compose → Optimize → Decide
+发现 → 探索 → 组合 → 优化 → 决策
 ```
 
-### 1. Discover
+### 1. 发现
 
-Build a browsable map of the course space. Apply only hard exclusions that are supported by evidence, such as an impossible timetable, incompatible course level, or an explicit eligibility restriction.
+把课程空间整理成可浏览的地图。系统只执行有明确证据支持的硬排除，例如无法解决的时间冲突、课程层级不符或明确的选课资格限制。
 
-The objective is not to produce a Top 10 list. It is to help the learner see what exists.
+这一阶段的目标不是生成 Top 10，而是让学生看见学校实际提供了什么。
 
-### 2. Explore
+### 2. 探索
 
-Present representative courses and record reactions, pairwise comparisons, emerging interests, and rejections as events.
+展示具有代表性的课程，把用户反应、课程间比较、新出现的兴趣和明确拒绝记录为事件。
 
-The preference model evolves over time. The exploration policy deliberately mixes:
+偏好模型会随探索不断更新。展示策略会刻意混合：
 
-- exploitation: courses aligned with current preferences;
-- exploration: courses that may reveal a new direction.
+- 利用：符合当前偏好的课程；
+- 探索：可能帮助用户发现新方向的课程。
 
-### 3. Compose
+### 3. 组合
 
-Map required and already selected courses to capabilities, topics, and workload signals. Identify coverage, redundancy, and meaningful gaps before evaluating another elective.
+把必修课和已经选定的课程映射到能力、主题及负荷信号。在评估下一门选修课之前，先识别当前组合的覆盖、重复和关键缺口。
 
-### 4. Optimize
+### 4. 优化
 
-Combine academic value with deterministic constraints and real-life costs:
+把学习价值与确定性约束、现实成本共同纳入计算：
 
-- timetable and section conflicts;
-- credits and known eligibility rules;
-- workload composition;
-- campus changes and commute;
-- approval requirements and uncertainty.
+- 上课时间和 section 冲突；
+- 学分与已知资格规则；
+- 课程负荷结构；
+- 校区切换和通勤；
+- 审批要求与信息不确定性。
 
-### 5. Decide
+### 5. 决策
 
-Return several non-dominated plans instead of one opaque winner, for example:
+系统不输出一个不透明的唯一优胜方案，而是给出若干互不支配的方案，例如：
 
-- maximum capability gain;
-- strongest interest fit;
-- lowest commute cost;
-- most balanced workload;
-- lowest eligibility and approval risk.
+- 能力增量最大；
+- 兴趣匹配最高；
+- 通勤成本最低；
+- 学期负荷最均衡；
+- 资格与审批风险最低。
 
-Every plan must explain what it gains, what it sacrifices, and what still needs to be verified.
+每个方案都必须解释获得了什么、牺牲了什么，以及哪些信息仍需要核实。
 
-## How it differs
+## 与现有工具的区别
 
-| Tool category | What it usually solves | What CourseMap AI adds |
+| 工具类型 | 通常解决的问题 | CourseMap AI 增加的能力 |
 |---|---|---|
-| Course catalog | What courses exist? | A navigable topic and capability map |
-| Course recommender | What looks similar to my stated interests? | Preference formation through exploration |
-| Degree planner | What satisfies program requirements? | Capability coverage and redundancy |
-| Timetable builder | Which sections do not conflict? | Course choice and real-life trade-offs |
-| CourseMap AI | What should this learner explore and combine next? | Marginal portfolio value and Pareto plans |
+| 课程目录 | 学校有哪些课程？ | 可浏览的主题与能力地图 |
+| 课程推荐系统 | 哪些课程与我表达的兴趣相似？ | 在探索过程中逐渐形成偏好 |
+| 培养方案工具 | 哪些课程满足毕业要求？ | 能力覆盖与课程重复判断 |
+| 课表工具 | 哪些 section 不冲突？ | 把课程选择和现实取舍一并优化 |
+| CourseMap AI | 这个学生接下来应该探索和组合什么？ | 课程组合边际价值与 Pareto 方案 |
 
-CourseMap AI is not intended to replace official registration systems. It prepares an evidence-backed plan and a verification checklist; enrollment remains in the institution's official system.
+CourseMap AI 不会取代学校的正式选课系统。它负责生成有证据支持的候选方案和核验清单；正式选课仍然在学校官方系统中完成。
 
-## v0.1 executable proof
+## v0.1 可执行验证
 
-The bundled skill now demonstrates one complete, testable loop:
-
-```text
-Load a normalized semester catalog
-→ generate a course map
-→ collect exploration feedback
-→ update PreferenceState
-→ add required and selected courses
-→ evaluate marginal capability value and redundancy
-→ return three explainable portfolio options
-→ produce an official-system verification checklist
-```
-
-### Implemented
-
-- canonical course and section schema with provenance;
-- synthetic demo dataset;
-- course topic/capability map;
-- append-only preference events and a reproducible preference state;
-- `CapabilityProfile` for the current portfolio;
-- explainable marginal-value vector;
-- deterministic time-conflict engine;
-- Pareto candidate generation;
-- uncertainty and verification checklist.
-
-Institution-specific adapters, including an HKUST-oriented public-data adapter, remain future work.
-
-### Out of scope
-
-- automatic enrollment;
-- storing university credentials, cookies, or browser profiles;
-- seat-sniping or bypassing approval requirements;
-- claiming eligibility from an LLM response;
-- broad multi-university coverage;
-- tests that require a live model endpoint;
-- a black-box universal course score.
-
-## v0.1 architecture
+当前 Skill 已经实现一条完整、可测试的产品闭环：
 
 ```text
-Institution adapters
-        ↓
-Canonical schema + provenance
-        ↓
-Deterministic constraints
-        ↓
-Semantic capability extraction
-        ↓
-Preference state
-        ↓
-Portfolio evaluator
-        ↓
-Pareto optimizer
-        ↓
-Explainable plans + verification checklist
+加载标准化学期课程目录
+→ 生成课程地图
+→ 收集探索反馈
+→ 更新 PreferenceState
+→ 加入必修课和已选课程
+→ 评估能力边际价值与重复度
+→ 输出三个可解释的课程组合
+→ 生成官方系统核验清单
 ```
 
-The LLM is allowed to interpret language, propose semantic labels, and explain structured results. It is not the source of truth for credits, conflicts, prerequisites, eligibility, or enrollment status.
+### 已实现
 
-## Repository layout
+- 带数据来源记录的统一 course/section schema；
+- 合成演示数据集；
+- 课程主题与能力地图；
+- 只追加的偏好事件与可复现的偏好状态；
+- 当前课程组合的 `CapabilityProfile`；
+- 可解释的边际价值向量；
+- 确定性的时间冲突引擎；
+- Pareto 候选方案生成；
+- 不确定性展示与核验清单。
+
+学校专用 adapter（包括面向 HKUST 公开数据的 adapter）仍属于后续工作。
+
+### 范围外
+
+- 自动提交选课；
+- 保存学校账号、Cookie 或浏览器 profile；
+- 抢课或绕过审批要求；
+- 根据 LLM 回答判定正式选课资格；
+- 一开始就覆盖大量学校；
+- 必须连接在线模型才能通过的测试；
+- 不可解释的统一课程总分。
+
+## v0.1 架构
+
+```text
+学校数据适配器
+        ↓
+统一 Schema + 数据来源
+        ↓
+确定性约束
+        ↓
+语义能力提取
+        ↓
+动态偏好状态
+        ↓
+课程组合评估器
+        ↓
+Pareto 优化器
+        ↓
+可解释方案 + 官方系统核验清单
+```
+
+LLM 可以理解自然语言、提出语义标签并解释结构化结果，但它不是学分、冲突、先修条件、选课资格或正式选课状态的事实来源。
+
+## 仓库结构
 
 ```text
 coursemap-ai/
 ├─ README.md
+├─ README_en.md
 ├─ README_zh-CN.md
 ├─ LICENSE
-├─ apps/web/                # local no-AI browser app
+├─ apps/web/                # 无需 AI 的本地浏览器应用
 ├─ docs/
 │  ├─ competitive-analysis.md
 │  ├─ data-policy.md
-│  └─ modes/                 # separate guide for each usage mode
+│  └─ modes/                 # 三种使用模式的独立指南
 └─ skills/coursemap-ai/
    ├─ SKILL.md
    ├─ agents/openai.yaml
@@ -206,65 +207,65 @@ coursemap-ai/
    └─ tests/
 ```
 
-## HKUST pilot
+## HKUST 首个验证环境
 
-HKUST is the intended first validation environment, not an institutional endorsement.
+HKUST 是计划中的首个验证环境，但这不代表任何校方合作、授权或背书。
 
-The official SIS separates Search, Plan, Enroll, Enrollment Summary, and My Academics. That system is the transactional source of truth. CourseMap AI will focus on the work before those actions: exploration, comparison, portfolio construction, and preparation for validation.
+学校官方 SIS 将 Search、Plan、Enroll、Enrollment Summary 和 My Academics 分为不同阶段。该系统是正式选课事务的事实来源。CourseMap AI 聚焦这些操作之前的工作：探索课程、比较选择、构建课程组合，以及为 validation 做准备。
 
-Initial data work will use public catalog information, synthetic fixtures, or user-authorized imports. The project will not commit personal screenshots or authenticated SIS data.
+首版数据工作将采用公开课程目录、合成测试数据或用户明确授权的导入方式。项目不会向仓库提交个人截图或需要登录才能访问的 SIS 数据。
 
-Relevant official sources:
+相关官方来源：
 
-- [HKUST Postgraduate Program & Course Catalog](https://prog-crs.hkust.edu.hk/pgprog)
-- [HKUST Academic Registry class enrollment information](https://registry.hkust.edu.hk/resource-library/class-enrollment-pg)
+- [HKUST 研究生课程与培养方案目录](https://prog-crs.hkust.edu.hk/pgprog)
+- [HKUST Academic Registry 选课信息](https://registry.hkust.edu.hk/resource-library/class-enrollment-pg)
 
-## Prior art
+## 参考项目
 
-The initial design was informed by:
+初始设计参考了：
 
-- [NUSMods](https://github.com/nusmodifications/nusmods) for sustainable course data and timetable infrastructure;
-- [Prospectus](https://github.com/srivardhansajja/prospectus) for course exploration, prerequisite graphs, wishlist, and semester planning;
-- [THU Course Pilot](https://github.com/brightcolin/thu-course-pilot) for natural-language constraints and tool-based scheduling;
-- [class-arrange](https://github.com/RaymondzyLei/class-arrange) for deterministic schedule generation, semester snapshots, and update reconciliation.
+- [NUSMods](https://github.com/nusmodifications/nusmods)：可持续的课程数据和课表基础设施；
+- [Prospectus](https://github.com/srivardhansajja/prospectus)：课程探索、先修关系图、wishlist 和学期规划；
+- [THU Course Pilot](https://github.com/brightcolin/thu-course-pilot)：自然语言约束和基于工具的排课；
+- [class-arrange](https://github.com/RaymondzyLei/class-arrange)：确定性排课、学期快照和更新对账。
 
-Their licenses differ substantially. CourseMap AI will use clean-room implementations unless a dependency has an explicit compatible license and attribution is preserved. See [the full competitive analysis](docs/competitive-analysis.md).
+这些项目的许可证差异很大。除非依赖项拥有明确兼容的许可证并保留所需署名，否则 CourseMap AI 将采用独立实现。完整分析见[竞品与技术拆解](docs/competitive-analysis.md)。
 
-## Design principles
+## 设计原则
 
-1. **Explore before ranking.** Discovery is a product goal, not recommendation noise.
-2. **Preferences are state, not profile fields.** Every update should be traceable to user feedback.
-3. **Optimize portfolios, not isolated courses.** Redundancy and complementarity matter.
-4. **Separate facts from interpretation.** Source evidence and uncertainty must remain visible.
-5. **Keep hard rules deterministic.** LLM output cannot make a course officially eligible.
-6. **Show trade-offs.** Do not hide value judgments inside one total score.
-7. **Respect institutional boundaries.** Official systems remain the source of truth for enrollment.
-8. **Protect student data by default.** Local-first state and synthetic demos are preferred.
+1. **先探索，再排名。** 意外发现是产品目标，而不是推荐噪音。
+2. **偏好是状态，不是静态资料字段。** 每次变化都应能追溯到用户反馈。
+3. **优化课程组合，而不是孤立课程。** 重复和互补同样重要。
+4. **区分事实与解释。** 数据来源和不确定性必须保持可见。
+5. **硬规则使用确定性代码。** LLM 输出不能让一门课获得正式选课资格。
+6. **展示取舍。** 不把价值判断隐藏在一个总分里。
+7. **尊重学校系统边界。** 正式选课系统始终是 enrollment 的事实来源。
+8. **默认保护学生数据。** 优先使用本地状态和合成演示数据。
 
-## Roadmap
+## 路线图
 
-- [x] Finalize the canonical course schema
-- [x] Add a synthetic demo catalog
-- [x] Implement the deterministic conflict engine
-- [x] Add append-only preference events and a local recording command
-- [x] Implement capability coverage and redundancy
-- [x] Implement marginal-value vectors
-- [x] Generate Pareto portfolio candidates
-- [x] Build the first Discover → Explore → Compose workflow
-- [x] Publish a reproducible v0.1 command-line walkthrough
-- [x] Add separate AI assistant, no-AI web, and developer CLI entry points
-- [x] Build the no-AI, no-install local browser MVP
-- [x] Add an in-browser fictional demo, CSV/JSON upload, and export
-- [ ] Implement an HKUST public-data adapter
+- [x] 确定统一课程 Schema
+- [x] 加入合成课程目录
+- [x] 实现确定性时间冲突引擎
+- [x] 加入只追加的偏好事件与本地记录命令
+- [x] 实现能力覆盖与课程重复判断
+- [x] 实现边际价值向量
+- [x] 生成 Pareto 课程组合
+- [x] 构建第一个“发现 → 探索 → 组合”工作流
+- [x] 发布可复现的 v0.1 命令行 walkthrough
+- [x] 增加 AI 助手、普通网页和开发者 CLI 的独立入口
+- [x] 构建无需 AI、无需安装的本地浏览器 MVP
+- [x] 增加浏览器内虚构演示、CSV/JSON 上传和结果导出
+- [ ] 实现 HKUST 公开数据 adapter
 
-## Research notes
+## 研究记录
 
-The evidence, technical comparisons, maintenance signals, and license constraints behind this positioning are documented in [`docs/competitive-analysis.md`](docs/competitive-analysis.md). Data handling rules are documented in [`docs/data-policy.md`](docs/data-policy.md).
+支持当前定位的证据、技术比较、维护状态与许可证限制记录在 [`docs/competitive-analysis.md`](docs/competitive-analysis.md) 中。数据处理规则见 [`docs/data-policy.md`](docs/data-policy.md)。
 
-## Disclaimer
+## 免责声明
 
-CourseMap AI is an independent planning project. It is not affiliated with, endorsed by, or connected to HKUST, NUS, Tsinghua University, USTC, or their registration systems. Always verify course information, eligibility, approvals, schedules, and enrollment status through official university channels.
+CourseMap AI 是独立的课程规划项目，与 HKUST、NUS、清华大学、中国科学技术大学及其选课系统不存在隶属、合作或背书关系。课程信息、选课资格、审批要求、上课时间和正式选课状态必须通过学校官方渠道核实。
 
-## License
+## 许可证
 
-Project code and documentation are licensed under [Apache License 2.0](LICENSE), unless a file explicitly states otherwise. Course data, adapters, and third-party components may have separate terms and will be documented explicitly.
+除非文件中另有说明，项目代码与文档采用 [Apache License 2.0](LICENSE)。课程数据、adapter 与第三方组件可能受不同条款约束，并将分别明确说明。

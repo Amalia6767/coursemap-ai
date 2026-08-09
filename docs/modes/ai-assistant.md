@@ -1,6 +1,6 @@
 # AI assistant mode
 
-[Back to mode selection](../../README.md) | [简体中文](ai-assistant_zh-CN.md)
+[Back to mode selection](../../README_en.md) | [简体中文](ai-assistant_zh-CN.md)
 
 **Status: available.** The Codex installation flow is verified. Claude Code uses the same Agent Skills `SKILL.md` structure with a different installation directory and invocation syntax.
 

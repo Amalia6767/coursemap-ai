@@ -1,6 +1,6 @@
 # AI 助手模式
 
-[返回模式选择](../../README_zh-CN.md) | [English](ai-assistant.md)
+[返回模式选择](../../README.md) | [English](ai-assistant.md)
 
 **状态：可用。** Codex 安装流程已经验证；Claude Code 使用同一套 Agent Skills `SKILL.md` 结构，但安装目录与调用语法不同。
 

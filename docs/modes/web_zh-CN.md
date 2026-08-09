@@ -1,6 +1,6 @@
 # 普通网页模式
 
-[返回模式选择](../../README_zh-CN.md) | [English](web.md)
+[返回模式选择](../../README.md) | [English](web.md)
 
 **状态：本地预览版可用。** 不需要 Codex、Claude、AI 账号、API Key、Python 或终端。下载仓库后直接打开网页即可。
 
