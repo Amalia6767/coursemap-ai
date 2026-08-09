@@ -4,11 +4,11 @@
 
 > Explore first. Decide later.
 
-CourseMap AI is an open-source, AI-assisted curriculum discovery and portfolio planning project.
+CourseMap AI is an open-source, local-first curriculum discovery and portfolio planning project. AI assistance is optional, not a prerequisite.
 
 Most course tools begin after a student already knows what they want. CourseMap AI begins earlier: it helps students explore the full course space, learn what they care about through comparison, and build a set of courses whose combined value is greater than a list of individually relevant recommendations.
 
-**Status:** executable v0.1. Use it as a Codex/Claude Agent Skill or run it as an offline Python tool; the no-AI web mode is planned. The bundled demo contains only fictional data.
+**Status:** v0.2 local web preview. The no-AI browser mode, Codex/Claude Agent Skill, and offline Python tool are available. The bundled demo contains only fictional data.
 
 ## Choose a usage mode
 
@@ -17,10 +17,10 @@ CourseMap AI is not an official registration system. Choose the entry point that
 | Mode | Best for | Status |
 |---|---|---|
 | [**AI assistant mode →**](docs/modes/ai-assistant.md) | Codex or Claude users who want conversational course exploration | **Available**: verified with Codex; Claude Code uses the same `SKILL.md` structure |
-| [**No-AI web mode →**](docs/modes/web.md) | People who do not use AI coding tools and do not want Python or a terminal | **Planned**: the goal is open-and-use in a browser |
+| [**No-AI web mode →**](docs/modes/web.md) | People who do not use AI coding tools and do not want Python or a terminal | **Available**: download and open the page locally |
 | [**Developer CLI mode →**](docs/modes/cli.md) | Terminal users who want offline execution or integration | **Available**: Python 3.9+, no API key |
 
-Not sure? If you already use Codex or Claude, choose **AI assistant mode**. If you use neither, follow the **No-AI web mode** roadmap.
+Not sure? If you use neither Codex nor Claude, choose **No-AI web mode**. If you already use one of them, choose **AI assistant mode**.
 
 > Privacy: the repository contains only fictional demo data. Never send or commit names, student IDs, passwords, cookies, tokens, or unredacted authenticated-system screenshots. See the [data policy](docs/data-policy.md).
 
@@ -190,6 +190,7 @@ coursemap-ai/
 ├─ README.md
 ├─ README_zh-CN.md
 ├─ LICENSE
+├─ apps/web/                # local no-AI browser app
 ├─ docs/
 │  ├─ competitive-analysis.md
 │  ├─ data-policy.md
@@ -252,8 +253,8 @@ Their licenses differ substantially. CourseMap AI will use clean-room implementa
 - [x] Build the first Discover → Explore → Compose workflow
 - [x] Publish a reproducible v0.1 command-line walkthrough
 - [x] Add separate AI assistant, no-AI web, and developer CLI entry points
-- [ ] Build the no-AI, no-install browser MVP
-- [ ] Add an in-browser fictional demo, CSV/JSON upload, and export
+- [x] Build the no-AI, no-install local browser MVP
+- [x] Add an in-browser fictional demo, CSV/JSON upload, and export
 - [ ] Implement an HKUST public-data adapter
 
 ## Research notes

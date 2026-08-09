@@ -2,41 +2,75 @@
 
 [Back to mode selection](../../README.md) | [简体中文](web_zh-CN.md)
 
-**Status: planned; there is no public web app yet.** This page states the intended experience and development boundary so the CLI is not mistaken for the consumer product.
+**Status: local preview available.** No Codex, Claude, AI account, API key, Python, or terminal is required. Download the repository and open the page locally.
 
 ## Who it is for
 
-- You do not use Codex, Claude Code, or another AI coding tool.
-- You do not want to install Python or use a terminal.
-- You want to open a page, enter information, and compare course portfolios.
+- You do not use an AI coding tool.
+- You do not want to install a development environment.
+- You want a step-by-step interface for choosing courses, setting preferences, and comparing plans.
 
-## Planned flow
+## Step 1: download
 
-1. Open CourseMap AI without creating an account.
-2. Choose the fictional demo or upload a public course CSV/JSON file.
-3. Select required and already chosen courses.
-4. Answer questions about interests, capability goals, time, and workload.
-5. Select “Generate portfolios.”
-6. Compare Pareto options and export Markdown or JSON.
+1. Open the [CourseMap AI repository](https://github.com/Amalia6767/coursemap-ai).
+2. Choose **Code → Download ZIP**.
+3. Extract the downloaded archive.
 
-## v0.2 acceptance criteria
+## Step 2: open the local page
 
-- no AI account, API key, Python, or terminal required;
-- the fictional demo works immediately;
-- course and preference data is processed locally in the browser by default;
-- CSV/JSON upload without logging in to a university system;
-- visible conflicts, constraints, capability gain, redundancy, and trade-offs;
-- clear persistence behavior before the page is refreshed or closed;
-- one action to clear local data.
+Inside the extracted folder, find:
 
-## Not included initially
+```text
+apps/web/index.html
+```
 
-- signing in to an SIS;
-- automatic enrollment or seat sniping;
-- bypassing prerequisites, approvals, or quotas;
-- asserting official eligibility without source evidence;
-- supporting every university in the first release.
+Double-click `index.html` to open it in your default browser.
 
-## What to use now
+## Step 3: choose a starting point
 
-Until the web app ships, use [AI assistant mode](ai-assistant.md) or [Developer CLI mode](cli.md). The CLI already provides the deterministic planning engine the future web experience will use.
+### First visit
+
+Choose “Start demo.” It loads eight fictional courses and no real student information.
+
+### Your own data
+
+Choose “JSON / CSV” and import a public course file. At minimum:
+
+- JSON must contain a `courses` array;
+- CSV must contain `id` and `title` columns.
+
+See the [data schema](../../skills/coursemap-ai/references/data-schema.md) for optional fields. Remove names, student IDs, personal email addresses, and other identifiers before importing.
+
+## Step 4: complete the wizard
+
+1. Mark required and confirmed courses as “Baseline / required.”
+2. Keep possible electives as “Candidate.”
+3. Adjust interests, capability goals, course count, credits, and weekly workload.
+4. Choose “Generate portfolios.”
+5. Compare Pareto options and export Markdown or JSON.
+
+## Privacy design
+
+- no login, analytics, or network requests;
+- courses and preferences remain in the current tab's memory;
+- closing or refreshing the page clears the session;
+- “Clear this session” resets the page immediately;
+- the repository contains only fictional demo data.
+
+## Current limitations
+
+- no automatic university-catalog import yet;
+- no PDF or screenshot recognition yet;
+- imports must already be structured as JSON or CSV;
+- no automatic enrollment, seat sniping, or SIS login;
+- schedules, eligibility, approvals, seats, and enrollment status still require official verification.
+
+## Optional local server
+
+Developers can run this from the repository root:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open `http://localhost:8000/apps/web/`. Regular users do not need this step.

@@ -4,11 +4,11 @@
 
 > 先探索，再决定。
 
-CourseMap AI 是一个开源的 AI 辅助课程探索与课程组合规划项目。
+CourseMap AI 是一个开源、本地优先的课程探索与课程组合规划项目；AI 助手是可选入口，不是使用前提。
 
 大多数选课工具都从学生已经知道自己想学什么开始。CourseMap AI 将起点提前：帮助学生探索完整的课程空间，在比较中逐渐认识自己的偏好，并构建一个整体价值高于若干单独相关课程的课程组合。
 
-**当前状态：** v0.1 可执行版本。它可以作为 Codex/Claude Agent Skill 使用，也可以作为不联网的 Python 工具运行；无需 AI 的网页模式正在规划。内置演示完全使用虚构数据。
+**当前状态：** v0.2 本地网页版预览。无需 AI 的浏览器模式、Codex/Claude Agent Skill 和离线 Python 工具均可使用。内置演示完全使用虚构数据。
 
 ## 选择一种使用模式
 
@@ -17,10 +17,10 @@ CourseMap AI 目前不是学校官方选课系统。你只需要选择适合自�
 | 模式入口 | 适合谁 | 当前状态 |
 |---|---|---|
 | [**AI 助手模式 →**](docs/modes/ai-assistant_zh-CN.md) | 使用 Codex 或 Claude，希望通过对话探索课程 | **可用**：Codex 已验证；Claude Code 使用同一 `SKILL.md` 结构 |
-| [**普通网页模式 →**](docs/modes/web_zh-CN.md) | 不使用 AI Coding，也不想安装 Python 或操作终端 | **规划中**：目标是打开网页即可使用 |
+| [**普通网页模式 →**](docs/modes/web_zh-CN.md) | 不使用 AI Coding，也不想安装 Python 或操作终端 | **可用**：下载后双击网页即可运行 |
 | [**开发者 CLI 模式 →**](docs/modes/cli_zh-CN.md) | 熟悉终端，希望离线运行或二次开发 | **可用**：Python 3.9+，无需 API Key |
 
-不知道选哪个？正在使用 Codex 或 Claude 就选择 **AI 助手模式**；完全不使用这些工具则关注 **普通网页模式**。
+不知道选哪个？完全不使用 Codex 或 Claude 就选择 **普通网页模式**；已经使用这些工具则选择 **AI 助手模式**。
 
 > 隐私提醒：仓库只包含虚构演示数据。不要发送或提交姓名、学号、密码、Cookie、Token 或未经脱敏的登录后系统截图。完整规则见[数据政策](docs/data-policy.md)。
 
@@ -190,6 +190,7 @@ coursemap-ai/
 ├─ README.md
 ├─ README_zh-CN.md
 ├─ LICENSE
+├─ apps/web/                # 无需 AI 的本地浏览器应用
 ├─ docs/
 │  ├─ competitive-analysis.md
 │  ├─ data-policy.md
@@ -252,8 +253,8 @@ HKUST 是计划中的首个验证环境，但这不代表任何校方合作、�
 - [x] 构建第一个“发现 → 探索 → 组合”工作流
 - [x] 发布可复现的 v0.1 命令行 walkthrough
 - [x] 增加 AI 助手、普通网页和开发者 CLI 的独立入口
-- [ ] 构建无需 AI、无需安装的浏览器 MVP
-- [ ] 增加浏览器内虚构演示、CSV/JSON 上传和结果导出
+- [x] 构建无需 AI、无需安装的本地浏览器 MVP
+- [x] 增加浏览器内虚构演示、CSV/JSON 上传和结果导出
 - [ ] 实现 HKUST 公开数据 adapter
 
 ## 研究记录

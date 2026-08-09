@@ -57,6 +57,8 @@ Plans should carry a verification checklist for facts that must be confirmed in 
 
 Preference events, selected courses, constraints, and draft portfolios should be stored locally by default.
 
+The local web preview keeps catalog, preference, and result data in the current browser tab's memory. It does not use analytics, remote APIs, cookies, or persistent browser storage. Refreshing, closing, or explicitly clearing the page removes the session.
+
 If a future hosted service stores this information, it must document:
 
 - the exact fields collected;
