@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CourseMap AI local course exploration and portfolio planning">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob: file:; script-src 'self' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: file:; connect-src 'none'; object-src 'none'; base-uri 'none'">
+  <title>CourseMap AI · Local</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="CourseMap AI home">
+      <span class="brand-mark" aria-hidden="true">CM</span>
+      <span>
+        <strong>CourseMap AI</strong>
+        <small>Local planner</small>
+      </span>
+    </a>
+    <div class="header-actions">
+      <span class="privacy-pill"><span aria-hidden="true">●</span> <span data-i18n="localOnly">仅在本机处理</span></span>
+      <button class="text-button" id="languageToggle" type="button" aria-label="Switch language">EN</button>
+    </div>
+  </header>
+
+  <nav class="stepper" aria-label="Planning steps">
+    <button class="step is-active" type="button" data-step-target="welcome" aria-current="step">
+      <span>1</span><b data-i18n="stepStart">开始</b>
+    </button>
+    <button class="step" type="button" data-step-target="courses" disabled>
+      <span>2</span><b data-i18n="stepCourses">课程</b>
+    </button>
+    <button class="step" type="button" data-step-target="preferences" disabled>
+      <span>3</span><b data-i18n="stepPreferences">偏好</b>
+    </button>
+    <button class="step" type="button" data-step-target="results" disabled>
+      <span>4</span><b data-i18n="stepResults">方案</b>
+    </button>
+  </nav>
+
+  <main>
+    <section class="panel hero-panel is-active" id="welcome" data-panel="welcome">
+      <div class="eyebrow" data-i18n="eyebrow">无需 AI · 无需账号 · 无需安装</div>
+      <h1 data-i18n="heroTitle">把课程列表，变成几组看得懂的选择</h1>
+      <p class="hero-copy" data-i18n="heroCopy">先看课程空间，再结合已有课程、兴趣、时间和负荷比较组合。CourseMap AI 不替你做决定，而是把取舍说明白。</p>
+
+      <div class="privacy-card">
+        <div class="privacy-icon" aria-hidden="true">◎</div>
+        <div>
+          <strong data-i18n="privacyTitle">数据不会离开这个页面</strong>
+          <p data-i18n="privacyCopy">没有登录、分析追踪或网络请求。关闭页面后，本次课程与偏好自动清除。</p>
+        </div>
+      </div>
+
+      <div class="start-grid">
+        <article class="start-card featured">
+          <span class="card-label" data-i18n="recommended">推荐第一次使用</span>
+          <h2 data-i18n="demoTitle">运行虚构演示</h2>
+          <p data-i18n="demoCopy">使用 8 门虚构课程，立即体验冲突排除、能力增量和 Pareto 组合。</p>
+          <button class="primary-button" id="loadDemoButton" type="button" data-i18n="startDemo">开始演示</button>
+        </article>
+
+        <article class="start-card">
+          <span class="card-label secondary" data-i18n="ownData">使用自己的公开数据</span>
+          <h2 data-i18n="uploadTitle">导入课程文件</h2>
+          <p data-i18n="uploadCopy">支持 CourseMap JSON 或 CSV。请先移除姓名、学号及其他个人信息。</p>
+          <label class="secondary-button file-button" for="catalogFile">
+            <span data-i18n="chooseFile">选择 JSON / CSV</span>
+            <input id="catalogFile" type="file" accept=".json,.csv,application/json,text/csv">
+          </label>
+        </article>
+      </div>
+
+      <details class="format-help">
+        <summary data-i18n="formatHelp">我的文件应该是什么格式？</summary>
+        <p data-i18n="formatCopy">JSON 至少包含 courses 数组；CSV 至少包含 id 和 title 两列。其他可选列包括 credits、tags、capabilities、weekly_hours、meeting_day、meeting_start、meeting_end 和 eligibility_status。</p>
+      </details>
+    </section>
+
+    <section class="panel" id="courses" data-panel="courses" hidden>
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow" data-i18n="courseEyebrow">第 2 步 · 了解课程空间</span>
+          <h1 data-i18n="courseTitle">哪些是已有课程，哪些值得比较？</h1>
+          <p data-i18n="courseCopy">把必修课和已经确定的课程标为“已有”，其余保持“候选”。不想考虑的课程可以排除。</p>
+        </div>
+        <div class="catalog-badge" id="catalogBadge"></div>
+      </div>
+
+      <div class="map-card">
+        <div>
+          <span class="map-label" data-i18n="topicMap">课程主题地图</span>
+          <div class="chip-list" id="topicChips"></div>
+        </div>
+        <div class="selection-summary" id="selectionSummary"></div>
+      </div>
+
+      <div class="course-list" id="courseList"></div>
+
+      <div class="panel-actions">
+        <button class="text-button" type="button" data-go="welcome" data-i18n="back">返回</button>
+        <button class="primary-button" type="button" id="toPreferences" data-i18n="continuePreferences">继续设置偏好</button>
+      </div>
+    </section>
+
+    <section class="panel" id="preferences" data-panel="preferences" hidden>
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow" data-i18n="preferenceEyebrow">第 3 步 · 设置偏好与限制</span>
+          <h1 data-i18n="preferenceTitle">你希望这个学期获得什么？</h1>
+          <p data-i18n="preferenceCopy">这些不是永久画像，只用于本次比较。0 表示不重要，3 表示非常重要。</p>
+        </div>
+      </div>
+
+      <div class="form-layout">
+        <section class="form-card">
+          <h2 data-i18n="interestHeading">兴趣方向</h2>
+          <p data-i18n="interestCopy">根据课程标签自动整理，你可以自由调整。</p>
+          <div id="interestControls" class="slider-list"></div>
+        </section>
+
+        <section class="form-card">
+          <h2 data-i18n="capabilityHeading">能力目标</h2>
+          <p data-i18n="capabilityCopy">系统会计算候选课程为已有组合增加了多少。</p>
+          <div id="capabilityControls" class="slider-list"></div>
+        </section>
+
+        <section class="form-card constraints-card">
+          <h2 data-i18n="constraintHeading">现实限制</h2>
+          <div class="number-grid">
+            <label>
+              <span data-i18n="maxCourses">最多新增课程</span>
+              <input id="maxCourses" type="number" min="1" max="6" value="2">
+            </label>
+            <label>
+              <span data-i18n="maxCredits">最多新增学分</span>
+              <input id="maxCredits" type="number" min="1" max="30" step="0.5" value="6">
+            </label>
+            <label>
+              <span data-i18n="maxHours">每周最多投入小时</span>
+              <input id="maxHours" type="number" min="1" max="80" step="1" value="18">
+            </label>
+          </div>
+          <p class="hint" data-i18n="constraintHint">未知资格与需要审批的课程不会被自动删掉，而会在结果中明确标记。</p>
+        </section>
+      </div>
+
+      <div class="panel-actions">
+        <button class="text-button" type="button" data-go="courses" data-i18n="back">返回</button>
+        <button class="primary-button" type="button" id="generateButton" data-i18n="generate">生成课程组合</button>
+      </div>
+    </section>
+
+    <section class="panel" id="results" data-panel="results" hidden>
+      <div class="section-heading results-heading">
+        <div>
+          <span class="eyebrow" data-i18n="resultEyebrow">第 4 步 · 比较方案</span>
+          <h1 data-i18n="resultTitle">没有唯一答案，只有不同取舍</h1>
+          <p data-i18n="resultCopy">下面都是非支配方案：没有另一个方案能在所有维度上都更好。</p>
+        </div>
+        <div class="export-actions">
+          <button class="secondary-button" id="exportMarkdown" type="button" data-i18n="exportMd">导出 Markdown</button>
+          <button class="secondary-button" id="exportJson" type="button" data-i18n="exportJson">导出 JSON</button>
+        </div>
+      </div>
+
+      <div class="baseline-card" id="baselineSummary"></div>
+      <div class="portfolio-list" id="portfolioList"></div>
+
+      <div class="result-columns">
+        <section class="result-card">
+          <h2 data-i18n="excludedHeading">未进入方案的课程</h2>
+          <div id="rejectedList"></div>
+        </section>
+        <section class="result-card checklist-card">
+          <h2 data-i18n="verifyHeading">仍需在官方系统核实</h2>
+          <div id="verificationList"></div>
+        </section>
+      </div>
+
+      <div class="panel-actions">
+        <button class="text-button" type="button" data-go="preferences" data-i18n="adjust">调整偏好</button>
+        <button class="danger-button" type="button" id="clearButton" data-i18n="clear">清除本次数据</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>CourseMap AI v0.2 local preview</span>
+    <span data-i18n="footerBoundary">规划工具，不是官方选课系统</span>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="demo-data.js"></script>
+  <script src="planner.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
