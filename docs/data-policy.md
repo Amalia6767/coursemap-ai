@@ -38,6 +38,8 @@ The following must never be added to the public repository:
 
 The repository `.gitignore` blocks common secret, browser-profile, database, and raw-import paths. Contributors remain responsible for inspecting every commit.
 
+The quick start stores personal planning files under `.coursemap/`, which is ignored by Git. Files ending in `*.local.json` are ignored as an additional safe default. These protections reduce accidental commits but do not replace reviewing `git status` before publishing.
+
 ## 3. Official systems remain authoritative
 
 CourseMap AI is a planning and decision-support project. It does not replace an institution's official catalog, program office, instructor approval process, student information system, or enrollment record.

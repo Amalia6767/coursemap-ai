@@ -8,7 +8,59 @@ CourseMap AI is an open-source, AI-assisted curriculum discovery and portfolio p
 
 Most course tools begin after a student already knows what they want. CourseMap AI begins earlier: it helps students explore the full course space, learn what they care about through comparison, and build a set of courses whose combined value is greater than a list of individually relevant recommendations.
 
-**Status:** pre-alpha product specification. The first executable prototype has not been released yet.
+**Status:** v0.1 executable Codex Skill. It runs offline with Python's standard library and includes a fully synthetic demo.
+
+## Quick start
+
+### Try the private, offline planner
+
+Requirements: Git and Python 3.9 or later. No API key or university login is needed.
+
+```bash
+git clone https://github.com/Amalia6767/coursemap-ai.git
+cd coursemap-ai
+python3 skills/coursemap-ai/scripts/plan_courses.py --demo --format markdown
+```
+
+The demo uses only fictional courses and a fictional learner. To plan with your own data, first copy the examples into the ignored `.coursemap/` directory:
+
+```bash
+mkdir -p .coursemap
+cp skills/coursemap-ai/assets/demo-courses.json .coursemap/courses.json
+cp skills/coursemap-ai/assets/demo-profile.json .coursemap/profile.json
+python3 skills/coursemap-ai/scripts/plan_courses.py \
+  --courses .coursemap/courses.json \
+  --profile .coursemap/profile.json \
+  --format markdown \
+  --output .coursemap/plan.md
+```
+
+Edit those local copies using the [data schema](skills/coursemap-ai/references/data-schema.md). `.coursemap/` and `*.local.json` are ignored by Git so a normal commit will not publish your selected courses, timetable, or preferences.
+
+Record an exploration reaction without replacing earlier feedback:
+
+```bash
+python3 skills/coursemap-ai/scripts/record_preference.py .coursemap/profile.json \
+  --course-id "DES 220" --reaction like --reason "hands-on studio work"
+```
+
+### Install as a Codex Skill
+
+From the cloned repository, copy the skill into your personal Codex skills directory:
+
+```bash
+mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
+cp -R skills/coursemap-ai "${CODEX_HOME:-$HOME/.codex}/skills/coursemap-ai"
+```
+
+Start a new Codex task and say:
+
+```text
+Use $coursemap-ai to explore these courses, learn my preferences,
+and compare balanced course portfolios.
+```
+
+You can attach a public catalog or a redacted CSV/JSON file. Never provide passwords, cookies, student IDs, or unredacted authenticated-system screenshots.
 
 ## The problem
 
@@ -108,9 +160,9 @@ Every plan must explain what it gains, what it sacrifices, and what still needs 
 
 CourseMap AI is not intended to replace official registration systems. It prepares an evidence-backed plan and a verification checklist; enrollment remains in the institution's official system.
 
-## v0.1 proof target
+## v0.1 executable proof
 
-The first milestone will demonstrate one complete, testable loop:
+The bundled skill now demonstrates one complete, testable loop:
 
 ```text
 Load a normalized semester catalog
@@ -123,18 +175,19 @@ Load a normalized semester catalog
 → produce an official-system verification checklist
 ```
 
-### In scope
+### Implemented
 
 - canonical course and section schema with provenance;
 - synthetic demo dataset;
-- one HKUST-oriented adapter interface;
 - course topic/capability map;
-- event-sourced `PreferenceState`;
+- append-only preference events and a reproducible preference state;
 - `CapabilityProfile` for the current portfolio;
 - explainable marginal-value vector;
 - deterministic time-conflict engine;
 - Pareto candidate generation;
 - uncertainty and verification checklist.
+
+Institution-specific adapters, including an HKUST-oriented public-data adapter, remain future work.
 
 ### Out of scope
 
@@ -146,7 +199,7 @@ Load a normalized semester catalog
 - tests that require a live model endpoint;
 - a black-box universal course score.
 
-## Planned architecture
+## v0.1 architecture
 
 ```text
 Institution adapters
@@ -168,7 +221,7 @@ Explainable plans + verification checklist
 
 The LLM is allowed to interpret language, propose semantic labels, and explain structured results. It is not the source of truth for credits, conflicts, prerequisites, eligibility, or enrollment status.
 
-## Proposed repository layout
+## Repository layout
 
 ```text
 coursemap-ai/
@@ -177,22 +230,16 @@ coursemap-ai/
 ├─ LICENSE
 ├─ docs/
 │  ├─ competitive-analysis.md
-│  ├─ product-principles.md
 │  └─ data-policy.md
-├─ apps/
-│  ├─ web/
-│  └─ api/
-├─ packages/
-│  ├─ schema/
-│  ├─ constraints/
-│  ├─ preferences/
-│  ├─ portfolio/
-│  └─ optimizer/
-├─ adapters/
-│  ├─ demo/
-│  └─ hkust/
-├─ data/demo/
-└─ tests/
+└─ skills/coursemap-ai/
+   ├─ SKILL.md
+   ├─ agents/openai.yaml
+   ├─ assets/
+   │  ├─ demo-courses.json
+   │  └─ demo-profile.json
+   ├─ references/
+   ├─ scripts/
+   └─ tests/
 ```
 
 ## HKUST pilot
@@ -232,16 +279,16 @@ Their licenses differ substantially. CourseMap AI will use clean-room implementa
 
 ## Roadmap
 
-- [ ] Finalize the canonical course schema
-- [ ] Add a synthetic demo catalog
-- [ ] Implement the deterministic conflict engine
-- [ ] Implement `PreferenceEvent` and `PreferenceState`
-- [ ] Implement capability coverage and redundancy
-- [ ] Implement marginal-value vectors
-- [ ] Generate Pareto portfolio candidates
-- [ ] Build the first Discover → Explore → Compose demo
-- [ ] Define the HKUST adapter and data policy
-- [ ] Publish a reproducible v0.1 walkthrough
+- [x] Finalize the canonical course schema
+- [x] Add a synthetic demo catalog
+- [x] Implement the deterministic conflict engine
+- [x] Add append-only preference events and a local recording command
+- [x] Implement capability coverage and redundancy
+- [x] Implement marginal-value vectors
+- [x] Generate Pareto portfolio candidates
+- [x] Build the first Discover → Explore → Compose workflow
+- [ ] Implement an HKUST public-data adapter
+- [x] Publish a reproducible v0.1 command-line walkthrough
 
 ## Research notes
 

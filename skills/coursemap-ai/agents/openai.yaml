@@ -1,0 +1,4 @@
+interface:
+  display_name: "CourseMap AI"
+  short_description: "Explore courses and build balanced study plans"
+  default_prompt: "Use $coursemap-ai to explore these courses, learn my preferences, and compare balanced course portfolios."

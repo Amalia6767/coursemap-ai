@@ -35,6 +35,8 @@ htmlcov/
 *.db
 *.sqlite
 *.sqlite3
+.coursemap/
+*.local.json
 data/private/
 data/raw/
 data/imports/

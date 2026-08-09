@@ -1,0 +1,28 @@
+{
+  "required_courses": ["CORE 100"],
+  "selected_courses": [],
+  "interest_weights": {
+    "ai": 3,
+    "design": 3,
+    "entrepreneurship": 2,
+    "sustainability": 1
+  },
+  "capability_goals": {
+    "prototyping": 3,
+    "market-research": 2,
+    "decision-analysis": 2,
+    "data-literacy": 2,
+    "communication": 2
+  },
+  "constraints": {
+    "max_credits": 6,
+    "max_courses": 2,
+    "max_weekly_hours": 18,
+    "blocked_times": [
+      {"day": "Fri", "start": "18:00", "end": "21:00", "label": "synthetic personal commitment"}
+    ]
+  },
+  "preference_events": [
+    {"course_id": "DES 220", "reaction": "like", "reason": "The synthetic learner prefers studio work."}
+  ]
+}
